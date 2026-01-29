@@ -11,7 +11,7 @@ export interface User {
   providedIn: 'root'
 })
 export class UsersService {
-  private apiUrl = 'http://localhost:3000/api/users';
+  private apiUrl = 'https://wolf-tasks-server.onrender.com/api/users';
 
   constructor(private http: HttpClient) {}
 
