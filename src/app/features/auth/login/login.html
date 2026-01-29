@@ -1,0 +1,81 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <div class="logo-section">
+        <mat-icon class="logo-icon">task_alt</mat-icon>
+        <h1 class="app-name">Wolf Tasks</h1>
+      </div>
+      <mat-card-title>
+        <h2>ברוכים הבאים!</h2>
+      </mat-card-title>
+      <mat-card-subtitle>התחבר לחשבון שלך וצא למשימות</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>אימייל</mat-label>
+          <input 
+            matInput 
+            type="email" 
+            [(ngModel)]="email"
+            name="email"
+            placeholder="example@email.com"
+            required
+          />
+          <mat-icon matPrefix>email</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>סיסמה</mat-label>
+          <input 
+            matInput 
+            [type]="hidePassword ? 'password' : 'text'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="הכנס סיסמה"
+            required
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button 
+            mat-icon-button 
+            matSuffix 
+            type="button"
+            (click)="hidePassword = !hidePassword"
+          >
+            <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        @if (errorMessage()) {
+          <div class="error-message">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <button 
+          mat-raised-button 
+          color="primary" 
+          type="submit"
+          class="full-width submit-btn"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <mat-spinner diameter="20"></mat-spinner>
+            <span>מתחבר...</span>
+          } @else {
+            <span>התחבר</span>
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-footer>
+      <div class="footer-link">
+        <span>אין לך חשבון?</span>
+        <a routerLink="/register" mat-button color="primary">הירשם כאן</a>
+      </div>
+    </mat-card-footer>
+  </mat-card>
+</div>

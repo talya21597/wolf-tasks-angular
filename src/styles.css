@@ -1,1 +1,44 @@
 /* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Toast/Snackbar Styles */
+.success-snackbar {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.error-snackbar {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.info-snackbar {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
+
+.warning-snackbar {
+  background-color: #ff9800 !important;
+  color: white !important;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #323232;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
+.success-snackbar .mdc-snackbar__label,
+.error-snackbar .mdc-snackbar__label,
+.info-snackbar .mdc-snackbar__label,
+.warning-snackbar .mdc-snackbar__label {
+  color: white !important;
+}
+
+.success-snackbar .mat-mdc-button,
+.error-snackbar .mat-mdc-button,
+.info-snackbar .mat-mdc-button,
+.warning-snackbar .mat-mdc-button {
+  color: white !important;
+}

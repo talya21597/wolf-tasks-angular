@@ -1,0 +1,152 @@
+<h2 mat-dialog-title>עריכת משימה</h2>
+
+<mat-dialog-content>
+  <mat-tab-group>
+    <!-- טאב פרטי המשימה -->
+    <mat-tab label="פרטי משימה">
+      <div class="tab-content">
+        <form [formGroup]="taskForm" class="task-form">
+          <!-- כותרת -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>כותרת המשימה</mat-label>
+            <input matInput formControlName="title" placeholder="הזן כותרת למשימה" />
+            @if (taskForm.get('title')?.hasError('required') && taskForm.get('title')?.touched) {
+              <mat-error>כותרת היא שדה חובה</mat-error>
+            }
+            @if (taskForm.get('title')?.hasError('minlength')) {
+              <mat-error>כותרת חייבת להכיל לפחות 3 תווים</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- תיאור -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>תיאור</mat-label>
+            <textarea 
+              matInput 
+              formControlName="description" 
+              placeholder="תאר את המשימה בפירוט"
+              rows="4"
+            ></textarea>
+          </mat-form-field>
+
+          <!-- סטטוס ועדיפות -->
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>סטטוס</mat-label>
+              <mat-select formControlName="status">
+                @for (status of statuses; track status.value) {
+                  <mat-option [value]="status.value">{{ status.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>עדיפות</mat-label>
+              <mat-select formControlName="priority">
+                @for (priority of priorities; track priority.value) {
+                  <mat-option [value]="priority.value">{{ priority.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- תאריך יעד -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>תאריך יעד</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dueDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <!-- בחירת משתמש מוקצה -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>הקצה למשתמש</mat-label>
+            <mat-select formControlName="assigneeId">
+              <mat-option [value]="null">ללא הקצאה</mat-option>
+              @for (user of users(); track user.id) {
+                <mat-option [value]="user.id">{{ user.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <!-- הודעת שגיאה -->
+          @if (errorMessage()) {
+            <div class="error-message">
+              {{ errorMessage() }}
+            </div>
+          }
+        </form>
+      </div>
+    </mat-tab>
+
+    <!-- טאב תגובות -->
+    <mat-tab label="תגובות">
+      <div class="tab-content">
+        <div class="comments-section">
+          <!-- הוספת תגובה -->
+          <div class="add-comment">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>הוסף תגובה</mat-label>
+              <textarea 
+                matInput 
+                [(ngModel)]="newCommentText"
+                [ngModelOptions]="{standalone: true}"
+                placeholder="כתוב תגובה..."
+                rows="3"
+              ></textarea>
+            </mat-form-field>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="addComment()"
+              [disabled]="!newCommentText().trim()"
+            >
+              <mat-icon>send</mat-icon>
+              שלח תגובה
+            </button>
+          </div>
+
+          <!-- רשימת תגובות -->
+          <div class="comments-list">
+            @if (isLoadingComments()) {
+              <div class="loading">טוען תגובות...</div>
+            } @else if (comments().length === 0) {
+              <div class="no-comments">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <p>אין תגובות עדיין</p>
+              </div>
+            } @else {
+              @for (comment of comments(); track comment.id) {
+                <div class="comment-card">
+                  <div class="comment-header">
+                    <span class="comment-author">{{ comment.user_id }}</span>
+                    <span class="comment-date">{{ comment.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+                  </div>
+                  <div class="comment-content">{{ comment.body }}</div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="isLoading()">
+    ביטול
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onSubmit()"
+    [disabled]="!taskForm.valid || isLoading()"
+  >
+    @if (isLoading()) {
+      <span>שומר...</span>
+    } @else {
+      <span>שמור שינויים</span>
+    }
+  </button>
+</mat-dialog-actions>

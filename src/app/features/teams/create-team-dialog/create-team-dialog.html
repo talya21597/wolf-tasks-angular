@@ -1,0 +1,57 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>
+    <mat-icon>group_add</mat-icon>
+    יצירת צוות חדש
+  </h2>
+  
+  <mat-dialog-content>
+    <form #createTeamForm="ngForm" (ngSubmit)="onSubmit()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>שם הצוות</mat-label>
+        <input 
+          matInput 
+          [(ngModel)]="teamName" 
+          name="teamName"
+          placeholder="הזן שם צוות..."
+          required
+          [disabled]="isLoading"
+          #teamNameInput="ngModel">
+        <mat-icon matPrefix>groups</mat-icon>
+        @if (teamNameInput.invalid && teamNameInput.touched) {
+          <mat-error>שדה חובה</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          <mat-icon>error</mat-icon>
+          {{ errorMessage }}
+        </div>
+      }
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button 
+      mat-button 
+      (click)="onCancel()"
+      [disabled]="isLoading">
+      ביטול
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary"
+      (click)="onSubmit()"
+      [disabled]="isLoading || !teamName.trim()">
+      @if (isLoading) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
+        <ng-container>
+          <mat-icon>add</mat-icon>
+          צור צוות
+        </ng-container>
+      }
+    </button>
+  </mat-dialog-actions>
+</div>
+

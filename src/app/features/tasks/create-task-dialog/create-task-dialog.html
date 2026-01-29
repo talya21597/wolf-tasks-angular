@@ -1,0 +1,94 @@
+<h2 mat-dialog-title>משימה חדשה</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="taskForm" class="task-form">
+    <!-- כותרת -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>כותרת המשימה</mat-label>
+      <input matInput formControlName="title" placeholder="הזן כותרת למשימה" />
+      @if (taskForm.get('title')?.hasError('required') && taskForm.get('title')?.touched) {
+        <mat-error>כותרת היא שדה חובה</mat-error>
+      }
+      @if (taskForm.get('title')?.hasError('minlength')) {
+        <mat-error>כותרת חייבת להכיל לפחות 3 תווים</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- תיאור -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>תיאור</mat-label>
+      <textarea 
+        matInput 
+        formControlName="description" 
+        placeholder="תאר את המשימה בפירוט"
+        rows="4"
+      ></textarea>
+    </mat-form-field>
+
+    <!-- סטטוס ועדיפות בשורה אחת -->
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>סטטוס</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status.value) {
+            <mat-option [value]="status.value">{{ status.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>עדיפות</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority.value) {
+            <mat-option [value]="priority.value">{{ priority.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- תאריך יעד -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>תאריך יעד (לא חובה)</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="dueDate" placeholder="לחץ על האייקון לבחירת תאריך" />
+      <mat-hint>לחץ על האייקון בצד לבחירת תאריך</mat-hint>
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <!-- בחירת משתמש מוקצה -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>הקצה למשתמש (לא חובה)</mat-label>
+      <mat-select formControlName="assigneeId">
+        <mat-option [value]="null">ללא הקצאה</mat-option>
+        @for (user of users(); track user.id) {
+          <mat-option [value]="user.id">{{ user.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- הודעת שגיאה -->
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="isLoading()">
+    ביטול
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onSubmit()"
+    [disabled]="!taskForm.valid || isLoading()"
+  >
+    @if (isLoading()) {
+      <span>יוצר...</span>
+    } @else {
+      <span>צור משימה</span>
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,73 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>
+    <mat-icon>folder_open</mat-icon>
+    יצירת פרויקט חדש
+  </h2>
+  
+  <mat-dialog-content>
+    <form #createProjectForm="ngForm" (ngSubmit)="onSubmit()">
+      <!-- שם הפרויקט -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>שם הפרויקט</mat-label>
+        <input 
+          matInput 
+          [(ngModel)]="projectName" 
+          name="projectName"
+          placeholder="הזן שם פרויקט..."
+          required
+          [disabled]="isLoading"
+          #projectNameInput="ngModel">
+        <mat-icon matPrefix>drive_file_rename_outline</mat-icon>
+        @if (projectNameInput.invalid && projectNameInput.touched) {
+          <mat-error>שדה חובה</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- תיאור הפרויקט -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>תיאור (אופציונלי)</mat-label>
+        <textarea 
+          matInput 
+          [(ngModel)]="description" 
+          name="description"
+          placeholder="הזן תיאור לפרויקט..."
+          rows="4"
+          [disabled]="isLoading">
+        </textarea>
+        <mat-icon matPrefix>description</mat-icon>
+      </mat-form-field>
+
+      <!-- הודעת שגיאה -->
+      @if (errorMessage) {
+        <div class="error-message">
+          <mat-icon>error</mat-icon>
+          {{ errorMessage }}
+        </div>
+      }
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button 
+      mat-button 
+      (click)="onCancel()"
+      [disabled]="isLoading">
+      ביטול
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary"
+      (click)="onSubmit()"
+      [disabled]="isLoading || !projectName.trim()">
+      @if (isLoading) {
+        <mat-spinner diameter="20"></mat-spinner>
+      } @else {
+        <ng-container>
+          <mat-icon>add</mat-icon>
+          צור פרויקט
+        </ng-container>
+      }
+    </button>
+  </mat-dialog-actions>
+</div>
+

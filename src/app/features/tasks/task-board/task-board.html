@@ -1,0 +1,195 @@
+<div class="task-board-container">
+  <div class="board-header">
+    <div class="header-right">
+      <button mat-icon-button (click)="goBack()" matTooltip="חזרה לפרויקטים" aria-label="חזרה לפרויקטים">
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+      <h1>לוח משימות</h1>
+    </div>
+    <button mat-raised-button color="primary" (click)="openCreateTaskDialog()" aria-label="יצירת משימה חדשה">
+      <mat-icon>add</mat-icon>
+      משימה חדשה
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>טוען משימות...</p>
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (!isLoading() && errorMessage()) {
+    <div class="error-container">
+      <mat-icon class="error-icon">error_outline</mat-icon>
+      <p>{{ errorMessage() }}</p>
+      <button mat-raised-button color="primary" (click)="loadTasks()" aria-label="נסה שנית">
+        נסה שנית
+      </button>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading() && !errorMessage() && todoTasks().length === 0 && inProgressTasks().length === 0 && doneTasks().length === 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">assignment</mat-icon>
+      <h2>אין משימות עדיין</h2>
+      <p>צור את המשימה הראשונה שלך</p>
+      <button mat-raised-button color="primary" (click)="openCreateTaskDialog()" aria-label="צור משימה ראשונה">
+        <mat-icon>add</mat-icon>
+        צור משימה
+      </button>
+    </div>
+  }
+
+  <!-- Kanban Board -->
+  @if (!isLoading() && !errorMessage() && (todoTasks().length > 0 || inProgressTasks().length > 0 || doneTasks().length > 0)) {
+  <div class="kanban-board">
+    <!-- עמודת TODO -->
+    <div class="kanban-column todo-column">
+      <div class="column-header">
+        <mat-icon>schedule</mat-icon>
+        <h2>לביצוע</h2>
+        <span class="task-count">{{ todoTasks().length }}</span>
+      </div>
+      
+      <div 
+        class="tasks-container"
+        cdkDropList
+        #todoList="cdkDropList"
+        [cdkDropListData]="todoTasks()"
+        [cdkDropListConnectedTo]="[inProgressList, doneList]"
+        (cdkDropListDropped)="onTaskDrop($event, 'todo')"
+      >
+        @for (task of todoTasks(); track task.id) {
+          <mat-card class="task-card" cdkDrag [cdkDragData]="task">
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              @if (task.priority) {
+                <span class="task-priority priority-{{ task.priority }}">
+                  {{ task.priority }}
+                </span>
+              }
+              @if (task.assigneeId) {
+                <div class="task-assignee">
+                  <mat-icon>person</mat-icon>
+                  <span>{{ getUserName(task.assigneeId) }}</span>
+                </div>
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-icon-button (click)="openEditTaskDialog(task)" [attr.aria-label]="'ערוך משימה: ' + task.title">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteTask(task.id)" [attr.aria-label]="'מחק משימה: ' + task.title">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    </div>
+
+    <!-- עמודת IN PROGRESS -->
+    <div class="kanban-column in-progress-column">
+      <div class="column-header">
+        <mat-icon>play_circle</mat-icon>
+        <h2>בתהליך</h2>
+        <span class="task-count">{{ inProgressTasks().length }}</span>
+      </div>
+      
+      <div 
+        class="tasks-container"
+        cdkDropList
+        #inProgressList="cdkDropList"
+        [cdkDropListData]="inProgressTasks()"
+        [cdkDropListConnectedTo]="[todoList, doneList]"
+        (cdkDropListDropped)="onTaskDrop($event, 'in-progress')"
+      >
+        @for (task of inProgressTasks(); track task.id) {
+          <mat-card class="task-card" cdkDrag [cdkDragData]="task">
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              @if (task.priority) {
+                <span class="task-priority priority-{{ task.priority }}">
+                  {{ task.priority }}
+                </span>
+              }
+              @if (task.assigneeId) {
+                <div class="task-assignee">
+                  <mat-icon>person</mat-icon>
+                  <span>{{ getUserName(task.assigneeId) }}</span>
+                </div>
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-icon-button (click)="openEditTaskDialog(task)" [attr.aria-label]="'ערוך משימה: ' + task.title">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteTask(task.id)" [attr.aria-label]="'מחק משימה: ' + task.title">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    </div>
+
+    <!-- עמודת DONE -->
+    <div class="kanban-column done-column">
+      <div class="column-header">
+        <mat-icon>check_circle</mat-icon>
+        <h2>הושלם</h2>
+        <span class="task-count">{{ doneTasks().length }}</span>
+      </div>
+      
+      <div 
+        class="tasks-container"
+        cdkDropList
+        #doneList="cdkDropList"
+        [cdkDropListData]="doneTasks()"
+        [cdkDropListConnectedTo]="[todoList, inProgressList]"
+        (cdkDropListDropped)="onTaskDrop($event, 'done')"
+      >
+        @for (task of doneTasks(); track task.id) {
+          <mat-card class="task-card" cdkDrag [cdkDragData]="task">
+            <mat-card-header>
+              <mat-card-title>{{ task.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ task.description }}</p>
+              @if (task.priority) {
+                <span class="task-priority priority-{{ task.priority }}">
+                  {{ task.priority }}
+                </span>
+              }
+              @if (task.assigneeId) {
+                <div class="task-assignee">
+                  <mat-icon>person</mat-icon>
+                  <span>{{ getUserName(task.assigneeId) }}</span>
+                </div>
+              }
+            </mat-card-content>
+            <mat-card-actions>
+              <button mat-icon-button (click)="openEditTaskDialog(task)" [attr.aria-label]="'ערוך משימה: ' + task.title">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteTask(task.id)" [attr.aria-label]="'מחק משימה: ' + task.title">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>

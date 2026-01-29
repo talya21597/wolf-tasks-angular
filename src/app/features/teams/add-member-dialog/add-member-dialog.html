@@ -1,0 +1,31 @@
+<h2 mat-dialog-title>הוספת חבר לצוות</h2>
+
+<mat-dialog-content>
+  <div style="display: flex; flex-direction: column; gap: 15px; padding-top: 10px;">
+    
+    <mat-form-field appearance="fill">
+      <mat-label>בחר משתמש</mat-label>
+      <mat-select [(ngModel)]="userId">
+        <mat-option *ngFor="let user of users()" [value]="user.id">
+          {{ user.name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>תפקיד</mat-label>
+      <mat-select [(ngModel)]="role">
+        <mat-option value="member">Member</mat-option>
+        <mat-option value="admin">Admin</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="dialogRef.close()">ביטול</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!userId || isLoading">
+    {{ isLoading ? 'מוסיף...' : 'הוסף לצוות' }}
+  </button>
+</mat-dialog-actions>
